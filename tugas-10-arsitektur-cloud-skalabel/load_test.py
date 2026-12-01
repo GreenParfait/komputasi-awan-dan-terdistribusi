@@ -24,7 +24,7 @@ def kirim_request():
     # TODO 1: lakukan GET request ke TARGET_URL, baca body response
     # (yang berisi INSTANCE_ID dari app/app.py), lalu update `hasil`
     # (Counter) dengan lock supaya thread-safe.
-    # with semaphore:
+    with semaphore:
         try:
             with urllib.request.urlopen(TARGET_URL, timeout=5) as resp:
                 body = resp.read().decode("utf-8", errors="replace")
