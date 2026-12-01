@@ -1,16 +1,60 @@
 # Jurnal Proses — Tugas 10
 
 ## Setup Nginx & multi-instance
-- Kendala saat konfigurasi upstream: ...
+- Kendala saat konfigurasi upstream:
+  - `proxy_pass` masih berisi placeholder `__ISI_NAMA_UPSTREAM__`.
+    - Solusi:  diganti sesuai nama upstream yaitu `http://app_backend`.
+  - `load_test.py` error `IndentationError` karena baris `# with semaphore:`.
+    - Solusi: `with semaphore:` di-uncomment, loop `join` per batch dihapus agar concurrency dibatasi semaphore.
+  - Saat scale-up, `app4` tidak ikut menerima request padahal container sudah jalan.
+    - Penyebab: `nginx.conf` hanya dibaca saat nginx start, `up -d` tidak me-restart nginx.
+    - Solusi: `docker compose restart nginx`.
 
 ## Hasil Load Test Horizontal (3 instance)
-- Distribusi request per instance: ...
+![Load test 3 instance](bukti/3_instances.png)
+#### Distribusi request per instance: 
+
+| Instance | Jumlah request |
+|---|---|
+| app1 | 100 |
+| app2 | 100 |
+| app3 | 100 |
+| **Total** | **300** |
+
+- ERROR: 0, durasi: 2,62 detik.
 
 ## Hasil Setelah Scale-up (4 instance)
-- Distribusi request per instance: ...
+![Docker compose ps 4 instance](bukti/4_instances.png)
+#### Distribusi request per instance: 
+
+| Instance | Jumlah request |
+|---|---|
+| app1 | 75 |
+| app2 | 75 |
+| app3 | 75 |
+| app4 | 75 |
+| **Total** | **300** |
+
+- ERROR: 0, durasi: 1,07 detik.
 
 ## Hasil Vertical Scaling (1 instance besar)
-- Latensi/kegagalan dibanding horizontal: ...
+![Docker compose ps vertical](bukti/vertical.png)
+#### Distribusi request per instance:
+
+| Instance | Jumlah request |
+|---|---|
+| app1 | 300 |
+| **Total** | **300** |
+
+#### Perbandingan Horizontal vs Vertical
+
+| Skenario | Instance | Resource | Durasi | ERROR |
+|---|---|---|---|---|
+| Horizontal | 3 | default | 2,62 s | 0 |
+| Horizontal | 4 | default | 1,07 s | 0 |
+| Vertical | 1 | 2 CPU, 1 GB | 4,08 s | 0 |
+
+- Latensi/kegagalan dibanding horizontal: vertical paling lambat dengan durasi (4,08 s) karena semua request menumpuk di satu instance, meski tidak ada kegagalan pada 300 request.
 
 ## Log Penggunaan AI (Level 2)
 
