@@ -63,3 +63,4 @@
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
 | ... | ... | ... | ... | ... |
+| 02-12-2026 | Gemini | "Uraikan cara kerja Cloud Auto-Scaling (misalnya AWS Auto Scaling Group) dalam menggantikan scale-up manual di Docker Compose melalui kolaborasi Metric Collector, Auto-Scaler, dan Health Check." | pengertian tentang Metric Collector, Auto-Scaler, dan Health Check | Menggunakan penjelasan alur kerja ketiga komponen sebagai landasan teori |
