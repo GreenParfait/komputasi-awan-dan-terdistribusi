@@ -69,7 +69,5 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 | ------- | ------- | --------------------- | ---------------------- | ------------------------------------------ |
-
 | 01-12-2026 | Gemini | Studi kasus: Situs web tiket konser "TicketGo" mogok total karena tidak mampu menangani lonjakan 1 juta pengguna dalam 1 menit saat penjualan tiket dibuka (fenomena thundering herd). Server tunggal mereka kehabisan koneksi dan CPU 100% dalam hitungan detik. Mengapa fenomena thundering herd bisa terjadi dan bagaimana load balancing bisa membantu? | Mengapa Fenomena Thundering Herd Bisa Terjadi? 1. Pemicu serentak pada satu waktu 2.Single point of failure dan kapasitas terbatas 3. Kontensi sumber daya dan lock 4. Kurangnya lapisan penyangga. Membantu dengan Distribusi trafik horizontal, Isolasi kegagalan (health check), Terminasi koneksi dan buffering, Integrasi dengan proteksi lonjakan. | Dipahami |
-
 | 02-12-2026 | Gemini | "Uraikan cara kerja Cloud Auto-Scaling (misalnya AWS Auto Scaling Group) dalam menggantikan scale-up manual di Docker Compose melalui kolaborasi Metric Collector, Auto-Scaler, dan Health Check." | pengertian tentang Metric Collector, Auto-Scaler, dan Health Check | Menggunakan penjelasan alur kerja ketiga komponen sebagai landasan teori |
