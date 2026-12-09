@@ -6,12 +6,16 @@
 #   2. Log rotation & cleanup
 #   3. Health check periodik
 #
-# Skeleton ini memberi kerangka umum. Isi TODO sesuai skenario pilihan kelompok.
+# Skenario yang dipilih: 1. Backup otomatis terjadwal
 
+
+# TODO 1: implementasikan skenario otomasi yang kalian pilih di sini.
 set -euo pipefail
 
 LOG_FILE="/opt/provision/provision.log"
-mkdir -p "$(dirname "$LOG_FILE")"
+SOURCE_DIR="/data/penting"
+BACKUP_DIR="/data/backup"
+BACKUP_SCRIPT="/opt/provision/backup.sh"
 
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" | tee -a "$LOG_FILE"
@@ -19,43 +23,44 @@ log() {
 
 log "Provisioning dimulai - simulasi VM baru menyala"
 
-# TODO 1: implementasikan skenario otomasi yang kalian pilih di sini.
-# Contoh skenario Backup:
-#   SOURCE_DIR="/data/penting"
-#   BACKUP_DIR="/data/backup"
-#   mkdir -p "$SOURCE_DIR" "$BACKUP_DIR"
-#   cp -r "$SOURCE_DIR"/* "$BACKUP_DIR/backup-$(date +%Y%m%d-%H%M%S)/" 2>/dev/null || true
-#   log "Backup selesai ke $BACKUP_DIR"
-#
-# Contoh skenario Log Rotation:
-#   LOG_DIR="/var/log/aplikasi"
-#   find "$LOG_DIR" -type f -mtime +7 -exec rm {} \;
-#   log "Log lebih dari 7 hari dibersihkan"
-#
-# Contoh skenario Health Check:
-#   while true; do
-#     if ! curl -sf http://localhost:8000/health > /dev/null; then
-#       log "PERINGATAN: service tidak merespons!"
-#     else
-#       log "Service sehat"
-#     fi
-#     sleep 30
-#   done
+# Pembuatan folder dan data dummy
+mkdir -p "$SOURCE_DIR" "$BACKUP_DIR"
+echo "Data penting FoodGo - dibuat $(date '+%F %T')" > "$SOURCE_DIR/laporan.txt"
+echo "id,menu,harga" > "$SOURCE_DIR/menu.csv"
+log "Folder $SOURCE_DIR dan $BACKUP_DIR siap"
 
+# Buat script backup yang akan dipanggil cron
+cat > "$BACKUP_SCRIPT" << 'EOF'
+#!/bin/bash
 SOURCE_DIR="/data/penting"
 BACKUP_DIR="/data/backup"
-DEST_DIR="$BACKUP_DIR/backup-$(date +%Y%m%d-%H%M%S)"
+LOG_FILE="/opt/provision/provision.log"
+TS=$(date +%Y%m%d-%H%M%S)
+TARGET="$BACKUP_DIR/backup-$TS"
 
-log "TODO: implementasikan skenario otomasi yang dipilih kelompok"
+mkdir -p "$TARGET"
+rsync -a "$SOURCE_DIR"/ "$TARGET"/
+echo "$(date '+%Y-%m-%d %H:%M:%S') - Backup selesai ke $TARGET" >> "$LOG_FILE"
 
-mkdir -p "$SOURCE_DIR" "$DEST_DIR"
-if [ -n "$(ls -A "$SOURCE_DIR" 2>/dev/null)" ]; then
-    cp -r "$SOURCE_DIR"/. "$DEST_DIR/"
-fi
-log "Backup selesai ke $DEST_DIR"
+# Hapus backup lebih dari 7 hari
+find "$BACKUP_DIR" -maxdepth 1 -type d -name 'backup-*' -mtime +7 -exec rm -rf {} \;
+EOF
+chmod +x "$BACKUP_SCRIPT"
+log "Script backup dibuat di $BACKUP_SCRIPT"
+
+# Jadwalkan cron: setiap menit (untuk demo; produksi bisa '0 2 * * *')
+echo "* * * * * $BACKUP_SCRIPT" > /etc/cron.d/backup-foodgo
+chmod 0644 /etc/cron.d/backup-foodgo
+log "Jadwal cron dipasang: backup tiap 1 menit"
+
+# Jalankan backup pertama langsung
+"$BACKUP_SCRIPT"
+
+# Jalankan cron daemon di background
+service cron start > /dev/null 2>&1 || cron
+log "Cron daemon aktif"
 
 log "Provisioning selesai"
 
-# Jaga container tetap hidup agar bisa diamati (hapus baris ini jika skenario
-# kalian memang dimaksudkan untuk exit setelah selesai, mis. one-shot backup).
+# Jaga container tetap hidup agar bisa diamati
 tail -f /dev/null
