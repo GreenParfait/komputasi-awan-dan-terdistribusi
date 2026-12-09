@@ -17,6 +17,8 @@ SOURCE_DIR="/data/penting"
 BACKUP_DIR="/data/backup"
 BACKUP_SCRIPT="/opt/provision/backup.sh"
 
+mkdir -p "$(dirname "$LOG_FILE")"
+
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" | tee -a "$LOG_FILE"
 }
@@ -49,7 +51,7 @@ chmod +x "$BACKUP_SCRIPT"
 log "Script backup dibuat di $BACKUP_SCRIPT"
 
 # Jadwalkan cron: setiap menit (untuk demo; produksi bisa '0 2 * * *')
-echo "* * * * * $BACKUP_SCRIPT" > /etc/cron.d/backup-foodgo
+echo "* * * * * root $BACKUP_SCRIPT" > /etc/cron.d/backup-foodgo
 chmod 0644 /etc/cron.d/backup-foodgo
 log "Jadwal cron dipasang: backup tiap 1 menit"
 
