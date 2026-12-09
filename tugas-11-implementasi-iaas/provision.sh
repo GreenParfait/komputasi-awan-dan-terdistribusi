@@ -11,6 +11,7 @@
 set -euo pipefail
 
 LOG_FILE="/opt/provision/provision.log"
+mkdir -p "$(dirname "$LOG_FILE")"
 
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" | tee -a "$LOG_FILE"
@@ -41,7 +42,17 @@ log "Provisioning dimulai - simulasi VM baru menyala"
 #     sleep 30
 #   done
 
+SOURCE_DIR="/data/penting"
+BACKUP_DIR="/data/backup"
+DEST_DIR="$BACKUP_DIR/backup-$(date +%Y%m%d-%H%M%S)"
+
 log "TODO: implementasikan skenario otomasi yang dipilih kelompok"
+
+mkdir -p "$SOURCE_DIR" "$DEST_DIR"
+if [ -n "$(ls -A "$SOURCE_DIR" 2>/dev/null)" ]; then
+    cp -r "$SOURCE_DIR"/. "$DEST_DIR/"
+fi
+log "Backup selesai ke $DEST_DIR"
 
 log "Provisioning selesai"
 
